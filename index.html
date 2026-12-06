@@ -90,7 +90,7 @@
   .row button { width: auto; padding: 13px 18px; margin-top: 0; }
   .badge { display: inline-block; font-size: .75rem; padding: 3px 10px; border-radius: 20px;
     background: rgba(108,196,255,.2); color: #8fd8ff; margin-left: 6px; vertical-align: middle; }
-  
+ 
   .rules-box {
     background: rgba(255, 211, 110, 0.1);
     border: 1px solid rgba(255, 211, 110, 0.3);
@@ -118,6 +118,19 @@
   .rules-box strong {
     color: #8fd8ff;
   }
+  .names-list {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    color: #eaf4ff;
+    line-height: 1.5;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 12px;
+    border-radius: 8px;
+    border-left: 3px solid #ffd36e;
+  }
+  .names-list strong {
+    color: #ffd36e;
+  }
 </style>
 </head>
 <body>
@@ -129,19 +142,23 @@
   </header>
 
   <div class="card" id="loginCard">
-    
+   
     <div class="rules-box">
       <h3>📜 Правила игры:</h3>
       <ul>
-        <li><strong>Сумма подарка:</strong> до 1000 ₽ (или измените на свою).</li>
-        <li><strong>Тайна:</strong> Никому не говорите, кому вы выпали! Пусть это будет сюрпризом.</li>
-        <li><strong>Вручение:</strong> Дарить подарки будем в <strong>новогоднюю ночь</strong> 🥂🎆.</li>
-        <li>Узнать своего подопечного можно только один раз, поэтому будьте внимательны.</li>
+        <li><strong>Сумма подарка:</strong> до 500 ₽.</li>
+        <li><strong>Тайна:</strong> Никому не говорите, кому вы выпали!</li>
+        <li><strong>Вручение:</strong> в <strong>новогоднюю ночь</strong> 🥂🎆.</li>
       </ul>
+      <div class="names-list">
+        <strong>Кто участвует:</strong><br>
+        Максим, Валентина, Анатолий, Сергей, Елена, Даша, Люба, Коля, Полина.<br>
+        <em style="color:#9fc4e0; font-size:0.8rem; margin-top:4px; display:block;">(Впиши своё имя из этого списка в поле ниже)</em>
+      </div>
     </div>
 
     <h2>👋 Кто ты?</h2>
-    <input type="text" id="nameInput" placeholder="Введи своё имя" maxlength="30" autocomplete="off">
+    <input type="text" id="nameInput" placeholder="Напиши своё имя из списка" maxlength="30" autocomplete="off">
     <button id="loginBtn" disabled>Узнать подопечного</button>
     <div class="error" id="errorMsg"></div>
     <div class="hint" id="statusHint">Загрузка…</div>
@@ -266,16 +283,15 @@
       const [p, pr] = await Promise.all([db.get('participants'), db.get('pairMap')]);
       participants = Array.isArray(p) ? p : (p ? Object.values(p) : []);
       pairMap = pr || null;
-      
-      // Если база пуста — автоматически добавляем всех участников
+     
       if (participants.length === 0) {
         participants = [
-          'Максим', 'Валентина', 'Анатолий', 'Сергей', 'Елена', 'Даша', 
+          'Максим', 'Валентина', 'Анатолий', 'Сергей', 'Елена', 'Даша',
           'Люба', 'Коля', 'Полина'
         ];
         await db.put('participants', participants);
       }
-      
+     
       renderAll();
     } catch (e) {
       console.error(e);
@@ -423,4 +439,5 @@
   loadState();
 </script>
 </body>
-  </html>
+</html>
+
