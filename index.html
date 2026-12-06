@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тайный Санта 🎄</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(160deg, #0b1a2b 0%, #12314d 50%, #1b4a6b 100%);
+    color: #eaf4ff;
+    display: flex; justify-content: center;
+    padding: 24px 16px 60px;
+    position: relative; overflow-x: hidden;
+  }
+  .snow {
+    position: fixed; top: -10px; color: #fff; opacity: .7;
+    pointer-events: none; animation: fall linear infinite; font-size: 14px; z-index: 0;
+  }
+  @keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
+  .container { width: 100%; max-width: 520px; position: relative; z-index: 1; }
+  header { text-align: center; margin-bottom: 28px; }
+  h1 { font-size: clamp(1.8rem, 6vw, 2.5rem); text-shadow: 0 0 20px rgba(120,200,255,.6); }
+  header p { margin-top: 8px; color: #9fc4e0; font-size: .95rem; }
+  .card {
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(160,210,255,.25);
+    border-radius: 20px; padding: 24px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 40px rgba(0,0,0,.35);
+    margin-bottom: 20px; animation: pop .3s ease;
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .card h2 { font-size: 1.2rem; margin-bottom: 16px; color: #bfe1ff; text-align: center; }
+  input[type=text] {
+    width: 100%; padding: 15px 18px; border-radius: 12px;
+    border: 1px solid rgba(160,210,255,.35);
+    background: rgba(0,20,40,.5); color: #eaf4ff;
+    font-size: 1.05rem; outline: none; text-align: center;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  input[type=text]::placeholder { color: #7c9cb8; }
+  input[type=text]:focus { border-color: #6cc4ff; box-shadow: 0 0 0 3px rgba(108,196,255,.2); }
+  button {
+    cursor: pointer; border: none; border-radius: 12px;
+    font-size: 1.05rem; font-weight: 600; padding: 15px 20px;
+    color: #06121e; background: linear-gradient(135deg, #8fd8ff, #4aa8e0);
+    transition: transform .15s, box-shadow .15s, filter .15s;
+    width: 100%; margin-top: 12px;
+  }
+  button:hover { filter: brightness(1.1); box-shadow: 0 6px 20px rgba(80,170,230,.4); }
+  button:active { transform: scale(.98); }
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; box-shadow: none; }
+  .hint { font-size: .85rem; color: #7c9cb8; margin-top: 14px; line-height: 1.5; text-align: center; }
+  .error { color: #ff8a8a; font-size: .9rem; margin-top: 12px; text-align: center; min-height: 1.2em; }
+  .gift-name {
+    font-size: clamp(1.6rem, 7vw, 2.2rem); font-weight: 800; text-align: center;
+    margin: 18px 0 8px; color: #ffd36e;
+    text-shadow: 0 0 30px rgba(255,211,110,.5); letter-spacing: 1px;
+  }
+  .gift-sub { text-align: center; color: #9fc4e0; font-size: .95rem; margin-bottom: 18px; }
+  .secret {
+    text-align: center; font-size: .88rem; color: #9fc4e0; line-height: 1.6;
+    background: rgba(0,0,0,.25); border-radius: 12px; padding: 14px;
+    border: 1px dashed rgba(160,210,255,.3); margin-top: 16px;
+  }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: #12314d; border: 1px solid #6cc4ff; color: #eaf4ff;
+    padding: 12px 22px; border-radius: 12px; font-size: .9rem; opacity: 0;
+    transition: all .3s ease; z-index: 10; box-shadow: 0 8px 30px rgba(0,0,0,.5);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .admin-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+  .admin-list li {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(160,210,255,.18);
+    padding: 10px 14px; border-radius: 12px; font-size: .95rem;
+  }
+  .admin-list .del {
+    background: transparent; color: #ff8a8a; font-size: 1.1rem;
+    padding: 4px 9px; border-radius: 8px; width: auto; margin: 0;
+  }
+  .admin-list .del:hover { background: rgba(255,100,100,.15); box-shadow: none; }
+  .row { display: flex; gap: 10px; }
+  .row input { flex: 1; }
+  .row button { width: auto; padding: 13px 18px; margin-top: 0; }
+  .badge { display: inline-block; font-size: .75rem; padding: 3px 10px; border-radius: 20px;
+    background: rgba(108,196,255,.2); color: #8fd8ff; margin-left: 6px; vertical-align: middle; }
+  
+  .rules-box {
+    background: rgba(255, 211, 110, 0.1);
+    border: 1px solid rgba(255, 211, 110, 0.3);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .rules-box h3 {
+    color: #ffd36e;
+    margin-bottom: 8px;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rules-box ul {
+    padding-left: 20px;
+    color: #eaf4ff;
+  }
+  .rules-box li {
+    margin-bottom: 6px;
+  }
+  .rules-box strong {
+    color: #8fd8ff;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🎄 Тайный Санта 🎅</h1>
+    <p>Введи своё имя и узнай, кому даришь подарок</p>
+  </header>
+
+  <div class="card" id="loginCard">
+    
+    <div class="rules-box">
+      <h3>📜 Правила игры:</h3>
+      <ul>
+        <li><strong>Сумма подарка:</strong> до 1000 ₽ (или измените на свою).</li>
+        <li><strong>Тайна:</strong> Никому не говорите, кому вы выпали! Пусть это будет сюрпризом.</li>
+        <li><strong>Вручение:</strong> Дарить подарки будем в <strong>новогоднюю ночь</strong> 🥂🎆.</li>
+        <li>Узнать своего подопечного можно только один раз, поэтому будьте внимательны.</li>
+      </ul>
+    </div>
+
+    <h2>👋 Кто ты?</h2>
+    <input type="text" id="nameInput" placeholder="Введи своё имя" maxlength="30" autocomplete="off">
+    <button id="loginBtn" disabled>Узнать подопечного</button>
+    <div class="error" id="errorMsg"></div>
+    <div class="hint" id="statusHint">Загрузка…</div>
+  </div>
+
+  <div class="card" id="resultCard" style="display:none">
+    <h2>🎁 Твой подопечный</h2>
+    <div class="gift-name" id="giftName"></div>
+    <div class="gift-sub">Ты даришь подарок этому человеку</div>
+    <div class="secret">Никому не показывай этот экран — пусть подарок останется сюрпризом 🤫<br><strong>Счастливого Нового года!</strong></div>
+    <button id="logoutBtn">↩ Выйти</button>
+  </div>
+
+  <div class="card" id="adminCard" style="display:none">
+    <h2>⚙️ Админ-панель <span class="badge">организатор</span></h2>
+    <div class="row">
+      <input type="text" id="adminName" placeholder="Имя участника" maxlength="30">
+      <button id="adminAdd">+</button>
+    </div>
+    <ul class="admin-list" id="adminList"></ul>
+    <button id="drawBtn" disabled>🎲 Провести жеребьёвку</button>
+    <button id="resetBtn" style="background:linear-gradient(135deg,#ff8a8a,#e05a5a);color:#1a0505">🗑 Сбросить всё</button>
+    <div class="hint" id="adminStatus"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  const FIREBASE_DB_URL = 'https://secret-santa-max-default-rtdb.firebaseio.com';
+
+  const db = {
+    async get(path) {
+      const r = await fetch(`${FIREBASE_DB_URL}/${path}.json`);
+      if (!r.ok) throw new Error('DB read error');
+      return r.json();
+    },
+    async put(path, value) {
+      const r = await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(value)
+      });
+      if (!r.ok) throw new Error('DB write error');
+      return r.json();
+    },
+    async del(path) {
+      const r = await fetch(`${FIREBASE_DB_URL}/${path}.json`, { method: 'DELETE' });
+      if (!r.ok) throw new Error('DB delete error');
+    }
+  };
+
+  const $ = id => document.getElementById(id);
+  const toast = $('toast');
+  let toastTimer = null;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+  const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  async function nameHash(name) {
+    const normalized = name.trim().toLowerCase().replace(/ё/g, 'е');
+    const buf = new TextEncoder().encode('santa_salt_v1|' + normalized);
+    const digest = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(digest))
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+
+  function generatePairs(list) {
+    const n = list.length;
+    if (n < 2) return null;
+    if (n === 2) {
+      return [
+        { giver: list[0], receiver: list[1] },
+        { giver: list[1], receiver: list[0] }
+      ];
+    }
+    let result, attempts = 0;
+    do {
+      const receivers = shuffle(list);
+      result = list.map((giver, i) => ({ giver, receiver: receivers[i] }));
+      attempts++;
+    } while (result.some(p => p.giver === p.receiver) && attempts < 1000);
+    return result;
+  }
+
+  (function makeSnow() {
+    const chars = ['❄','❅','❆','•'];
+    for (let i = 0; i < 26; i++) {
+      const s = document.createElement('div');
+      s.className = 'snow';
+      s.textContent = chars[Math.floor(Math.random() * chars.length)];
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.fontSize = (8 + Math.random() * 14) + 'px';
+      s.style.animationDuration = (8 + Math.random() * 12) + 's';
+      s.style.animationDelay = (-Math.random() * 15) + 's';
+      document.body.appendChild(s);
+    }
+  })();
+
+  let participants = [];
+  let pairMap = null;
+  const isAdmin = new URLSearchParams(location.search).get('admin') === '1';
+
+  async function loadState() {
+    try {
+      const [p, pr] = await Promise.all([db.get('participants'), db.get('pairMap')]);
+      participants = Array.isArray(p) ? p : (p ? Object.values(p) : []);
+      pairMap = pr || null;
+      
+      // Если база пуста — автоматически добавляем всех участников
+      if (participants.length === 0) {
+        participants = [
+          'Максим', 'Валентина', 'Анатолий', 'Сергей', 'Елена', 'Даша', 
+          'Люба', 'Коля', 'Полина'
+        ];
+        await db.put('participants', participants);
+      }
+      
+      renderAll();
+    } catch (e) {
+      console.error(e);
+      $('statusHint').textContent = '⚠️ Не удалось подключиться к базе. Проверьте URL Firebase.';
+    }
+  }
+
+  function renderAll() {
+    const statusHint = $('statusHint');
+    if (pairMap && participants.length >= 2) {
+      statusHint.innerHTML = `Жеребьёвка проведена. Участников: <strong>${participants.length}</strong>`;
+      $('loginBtn').disabled = false;
+    } else {
+      statusHint.innerHTML = `Жеребьёвка ещё не проведена. Подождите организатора.`;
+      $('loginBtn').disabled = true;
+    }
+
+    if (isAdmin) {
+      $('adminCard').style.display = 'block';
+      $('adminList').innerHTML = participants.map((name, i) => `
+        <li>
+          <span>${escapeHtml(name)}</span>
+          <button class="del" data-i="${i}">✕</button>
+        </li>
+      `).join('') || '<li style="justify-content:center;color:#7c9cb8">Список пуст</li>';
+      $('drawBtn').disabled = participants.length < 2;
+      $('adminStatus').textContent = pairMap
+        ? `✅ Жеребьёвка проведена. Ссылку можно отправлять в группу.`
+        : 'Добавьте участников и нажмите «Провести жеребьёвку».';
+    }
+  }
+
+  async function login() {
+    $('errorMsg').textContent = '';
+    const name = $('nameInput').value.trim();
+    if (!name) { $('errorMsg').textContent = 'Введите имя'; return; }
+
+    if (!pairMap) {
+      $('errorMsg').textContent = 'Жеребьёвка ещё не проведена.';
+      return;
+    }
+
+    const matched = participants.find(p => p.toLowerCase() === name.toLowerCase());
+    if (!matched) {
+      $('errorMsg').textContent = 'Такого имени нет в списке. Проверьте написание.';
+      return;
+    }
+
+    const h = await nameHash(matched);
+    const receiverHash = pairMap[h];
+    if (!receiverHash) {
+      $('errorMsg').textContent = 'Пара не найдена. Возможно, жеребьёвку провели заново.';
+      return;
+    }
+
+    let receiverName = null;
+    for (const p of participants) {
+      if (await nameHash(p) === receiverHash) {
+        receiverName = p;
+        break;
+      }
+    }
+    if (!receiverName) {
+      $('errorMsg').textContent = 'Ошибка: получатель не найден.';
+      return;
+    }
+
+    $('giftName').textContent = receiverName;
+    $('loginCard').style.display = 'none';
+    $('resultCard').style.display = 'block';
+    $('nameInput').value = '';
+    $('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function logout() {
+    $('resultCard').style.display = 'none';
+    $('loginCard').style.display = 'block';
+    $('nameInput').value = '';
+    $('nameInput').focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function adminAdd() {
+    const name = $('adminName').value.trim().replace(/\s+/g, ' ');
+    if (!name) return;
+    if (participants.some(p => p.toLowerCase() === name.toLowerCase())) {
+      showToast('Уже есть'); return;
+    }
+    participants.push(name);
+    await db.put('participants', participants);
+    $('adminName').value = '';
+    renderAll();
+    showToast('Добавлено');
+  }
+
+  async function adminRemove(i) {
+    participants.splice(i, 1);
+    await db.put('participants', participants);
+    renderAll();
+  }
+
+  async function adminDraw() {
+    if (participants.length < 2) return;
+    const pairs = generatePairs(participants);
+    if (!pairs) return;
+
+    const map = {};
+    for (const p of pairs) {
+      const hg = await nameHash(p.giver);
+      const hr = await nameHash(p.receiver);
+      map[hg] = hr;
+    }
+
+    await db.put('pairMap', map);
+    pairMap = map;
+    renderAll();
+    showToast('Жеребьёвка проведена! 🎉');
+  }
+
+  async function adminReset() {
+    if (!confirm('Удалить всех участников и результаты жеребьёвки?')) return;
+    await Promise.all([db.del('participants'), db.del('pairMap')]);
+    participants = [];
+    pairMap = null;
+    renderAll();
+    showToast('Сброшено');
+  }
+
+  $('loginBtn').addEventListener('click', login);
+  $('nameInput').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+  $('logoutBtn').addEventListener('click', logout);
+
+  if (isAdmin) {
+    $('adminAdd').addEventListener('click', adminAdd);
+    $('adminName').addEventListener('keydown', e => { if (e.key === 'Enter') adminAdd(); });
+    $('adminList').addEventListener('click', e => {
+      const btn = e.target.closest('.del');
+      if (btn) adminRemove(Number(btn.dataset.i));
+    });
+    $('drawBtn').addEventListener('click', adminDraw);
+    $('resetBtn').addEventListener('click', adminReset);
+  }
+
+  $('nameInput').focus();
+  loadState();
+</script>
+</body>
+  </html>
