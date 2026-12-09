@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мафия — Вход</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #0f0f13; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        .card { background: #1e1e24; padding: 30px; border-radius: 12px; width: 300px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        h1 { color: #c8102e; margin-top: 0; letter-spacing: 2px; }
+        input, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: none; box-sizing: border-box; font-size: 16px; }
+        input { background: #2a2a35; color: #fff; outline: none; }
+        button { background: #c8102e; color: #fff; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        button:hover { background: #a00c25; }
+        .secondary { background: #333; }
+        .secondary:hover { background: #444; }
+        .divider { margin: 15px 0; color: #666; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>МАФИЯ</h1>
+        <p style="color:#888; font-size:14px; margin-top:-10px">Помощник ведущего</p>
+        
+        <input type="text" id="nameInput" placeholder="Ваше имя">
+        
+        <div class="divider">— Ведущий —</div>
+        <button onclick="createRoom()">Создать комнату</button>
+        
+        <div class="divider">— Игрок —</div>
+        <input type="text" id="codeInput" placeholder="Код комнаты (напр. A1B2)">
+        <button class="secondary" onclick="joinRoom()">Войти по коду</button>
+    </div>
+
+    <script>
+        function createRoom() {
+            const name = document.getElementById('nameInput').value.trim();
+            if (!name) return alert('Введите имя');
+            const code = Math.random().toString(36).substring(2, 6).toUpperCase();
+            localStorage.setItem('mafiaName', name);
+            localStorage.setItem('mafiaHost', 'true');
+            window.location.href = `mafia-room.html?room=${code}`;
+        }
+
+        function joinRoom() {
+            const name = document.getElementById('nameInput').value.trim();
+            const code = document.getElementById('codeInput').value.trim().toUpperCase();
+            if (!name || !code) return alert('Введите имя и код');
+            localStorage.setItem('mafiaName', name);
+            localStorage.setItem('mafiaHost', 'false');
+            window.location.href = `mafia-room.html?room=${code}`;
+        }
+    </script>
+</body>
+</html>
