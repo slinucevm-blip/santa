@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мафия — Комната</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #0f0f13; color: #fff; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .container { width: 100%; max-width: 600px; }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 20px; }
+        .room-code { font-size: 24px; font-weight: bold; color: #c8102e; letter-spacing: 2px; }
+        .role-card { background: #1e1e24; padding: 20px; border-radius: 12px; text-align: center; margin-bottom: 20px; border: 2px solid #c8102e; }
+        .role-name { font-size: 28px; font-weight: bold; margin: 10px 0; text-transform: uppercase; }
+        .role-mafia { color: #ff4d6a; border-color: #c8102e; }
+        .role-civ { color: #2ecc71; border-color: #2ecc71; }
+        .role-sheriff { color: #d4af37; border-color: #d4af37; }
+        .role-don { color: #ff2d55; border-color: #ff2d55; }
+        .host-panel { background: #1e1e24; padding: 15px; border-radius: 12px; margin-bottom: 20px; display: none; }
+        .player-list { list-style: none; padding: 0; margin: 0; }
+        .player-item { display: flex; justify-content: space-between; padding: 10px; background: #1e1e24; margin-bottom: 5px; border-radius: 8px; }
+        .dead { opacity: 0.5; text-decoration: line-through; }
+        .badge { padding: 2px 8px; border-radius: 10px; font-size: 12px; background: #333; }
+        .badge.mafia { background: #c8102e; }
+        .badge.civ { background: #2ecc71; color: #000; }
+        .badge.sheriff { background: #d4af37; color: #000; }
+        .badge.don { background: #ff2d55; }
+        .timer { font-size: 48px; font-weight: bold; text-align: center; margin: 10px 0; font-variant-numeric: tabular-nums; }
+        button { background: #c8102e; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-size: 16px; cursor: pointer; margin: 5px; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .controls { text-align: center; }
+        .phase-label { text-align: center; color: #888; text-transform: uppercase; letter-spacing: 2px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container" id="app" style="display:none;">
+        <div class="header">
+            <div>Комната: <span class="room-code" id="roomCodeDisplay"></span></div>
+            <div id="myNameDisplay" style="color:#888;"></div>
+        </div>
+
+        <!-- Карточка роли (для игрока) -->
+        <div id="roleCard" class="role-card" style="display:none;">
+            <div style="font-size:14px; color:#888;">ВАША РОЛЬ</div>
+            <div class="role-name" id="myRoleName">...</div>
+            <div id="myRoleDesc" style="font-size:14px; color:#aaa;"></div>
+        </div>
+
+        <!-- Панель ведущего -->
+        <div id="hostPanel" class="host-panel">
+            <h3 style="margin-top:0;">Панель ведущего</h3>
+            <div class="timer" id="timerDisplay">01:00</div>
+            <div class="phase-label" id="phaseDisplay">Ожидание</div>
+            <div class="controls" style="margin-top:10px;">
+                <button onclick="startNight()">Ночь (60с)</button>
+                <button onclick="startDay()">День (180с)</button>
+                <button onclick="stopTimer()">Стоп</button>
+            </div>
+            <button style="background:#333; width:100%; margin-top:15px;" onclick="assignRoles()">Раздать роли (всем)</button>
+        </div>
+
+        <h3>Игроки (<span id="playerCount">0</span>)</h3>
+        <ul class="player-list" id="playerList"></ul>
+    </div>
+
+    <script type="module" src="mafia-script.js"></script>
+</body>
+</html>
