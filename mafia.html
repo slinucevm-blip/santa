@@ -3,6 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   
+    <!-- Эти две строки делают сайт приложением (PWA) -->
+    <link rel="manifest" href="manifest.json">
+    <script src="register-sw.js" defer></script>
+   
     <title>Мафия — Вход</title>
     <style>
         body { font-family: system-ui, sans-serif; background: #0f0f13; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
@@ -21,12 +26,12 @@
     <div class="card">
         <h1>МАФИЯ</h1>
         <p style="color:#888; font-size:14px; margin-top:-10px">Помощник ведущего</p>
-        
+       
         <input type="text" id="nameInput" placeholder="Ваше имя">
-        
+       
         <div class="divider">— Ведущий —</div>
         <button onclick="createRoom()">Создать комнату</button>
-        
+       
         <div class="divider">— Игрок —</div>
         <input type="text" id="codeInput" placeholder="Код комнаты (напр. A1B2)">
         <button class="secondary" onclick="joinRoom()">Войти по коду</button>
@@ -53,3 +58,5 @@
     </script>
 </body>
 </html>
+
+
