@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Монополия: Реванш</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; padding: 10px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #111; color: #eee; font-size: 15px; }
+  h1 { font-size: 20px; text-align: center; color: #f0c040; margin: 10px 0; }
+  .card { background: #222; border-radius: 12px; padding: 12px; margin-bottom: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+  input, select { width: 100%; padding: 10px; font-size: 16px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; margin-bottom: 8px; }
+  button { width: 100%; padding: 12px; font-size: 16px; font-weight: bold; border-radius: 8px; border: none; background: #f0c040; color: #111; margin-bottom: 8px; cursor: pointer; }
+  button:active { transform: scale(0.98); }
+  button.sec { background: #444; color: #fff; }
+  button.danger { background: #c04040; color: #fff; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  .player-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #333; border-radius: 8px; margin-bottom: 6px; }
+  .player-name { font-weight: bold; font-size: 16px; }
+  .player-money { color: #4ade80; font-weight: bold; font-size: 16px; }
+  .player-coins { color: #f0c040; font-size: 12px; }
+  .active-player { border: 2px solid #f0c040; background: #3a3a3a; }
+  
+  /* СТИЛИ ДЛЯ ПОЛЯ-РЯДКАМИ */
+  .board-container {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #1e1e1e; border: 2px solid #333; border-radius: 8px; padding: 4px;
+    width: 100%; max-width: 400px; margin: 0 auto; aspect-ratio: 1/1;
+  }
+  .board-row { display: flex; flex: 1; width: 100%; }
+  .board-row.top { flex-direction: row; }
+  .board-row.bottom { flex-direction: row; }
+  .board-row.middle { flex-direction: row; flex: 1; align-items: center; }
+  
+  .side-col { display: flex; flex-direction: column; width: 60px; }
+  .side-col.left { flex-direction: column-reverse; }
+  
+  .cell {
+    flex: 1; background: #2a2a2a; border: 1px solid #444; color: #aaa; 
+    font-size: 8px; text-align: center; display: flex; flex-direction: column; 
+    justify-content: center; align-items: center; position: relative; padding: 2px;
+    overflow: hidden; line-height: 1.1;
+  }
+  
+  .cell.corner { width: 60px; height: 60px; flex: none; }
+  .board-row.top .cell, .board-row.bottom .cell { height: 60px; width: auto; }
+  .board-row.middle .cell { height: auto; flex: 1; border-radius: 4px; margin: 2px; }
+  
+  .cell.owned { background: #3a2a1e; border-color: #f0c040; color: #f0c040; }
+  .color-bar { position: absolute; top: 0; left: 0; width: 100%; height: 6px; }
+  .board-row.bottom .color-bar { top: auto; bottom: 0; }
+  .side-col.left .color-bar { top: 0; left: 0; width: 6px; height: 100%; }
+  .side-col.right .color-bar { top: 0; right: 0; left: auto; width: 6px; height: 100%; }
+  
+  .houses { position: absolute; bottom: 2px; font-size: 8px; color: #fff; background: rgba(0,0,0,0.7); padding: 1px 3px; border-radius: 3px; }
+  .bottom-row-cell .houses { top: 2px; bottom: auto; }
+  .side-cell .houses { right: 6px; left: auto; }
+  
+  .center-area {
+    flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    background: #111; border-radius: 8px; margin: 4px; color: #666; text-align: center; font-size: 10px;
+  }
+
+  .log { background: #000; color: #0f0; font-family: monospace; font-size: 12px; padding: 10px; border-radius: 8px; height: 150px; overflow-y: auto; margin-top: 10px; }
+  .tab-bar { display: flex; gap: 4px; margin-bottom: 10px; overflow-x: auto; }
+  .tab-bar button { flex: 1; padding: 8px; font-size: 12px; background: #333; color: #aaa; margin: 0; white-space: nowrap; }
+  .tab-bar button.active { background: #f0c040; color: #111; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<h1>🎲 Монополия: Реванш</h1>
+
+<!-- ЭКРАН СТАРТА ИГРЫ -->
+<div id="setup-screen">
+  <div class="card">
+    <label>Имена игроков (через запятую)</label>
+    <input id="namesInput" placeholder="Максим, Даша, Тёма, Лиза">
+    <button onclick="startGame()">Начать партию</button>
+    <button class="sec" onclick="resetGame()">Сбросить всё</button>
+  </div>
+</div>
+
+<!-- ИГРОВОЙ ЭКРАН -->
+<div id="game-screen" class="hidden">
+  <div class="tab-bar">
+    <button onclick="showTab('players')" class="active" id="tab-btn-players">Игроки</button>
+    <button onclick="showTab('board')" id="tab-btn-board">Поле</button>
+    <button onclick="showTab('actions')" id="tab-btn-actions">Действия</button>
+  </div>
+
+  <div id="tab-players" class="tab">
+    <div id="playersList"></div>
+    <button class="sec" onclick="nextTurn()">Следующий ход ➡️</button>
+  </div>
+
+  <div id="tab-board" class="tab hidden">
+    <div class="board-container">
+      <div class="board-row top" id="row-top"></div>
+      <div class="board-row middle">
+        <div class="side-col left" id="col-left"></div>
+        <div class="center-area"><b>МОНОПОЛИЯ</b><br>РЕВАНШ</div>
+        <div class="side-col right" id="col-right"></div>
+      </div>
+      <div class="board-row bottom" id="row-bottom"></div>
+    </div>
+    <div class="log" id="gameLog"></div>
+  </div>
+
+  <div id="tab-actions" class="tab hidden">
+    <div class="card">
+      <label>Текущий игрок:</label>
+      <select id="actionPlayer"></select>
+      <button onclick="rollDice()">🎲 Бросить кубики и сходить</button>
+      <div id="rollResult" style="margin-top:8px; font-weight:bold; color:#f0c040;"></div>
+    </div>
+    
+    <div class="card">
+      <label>Ручные операции</label>
+      <div class="row">
+        <button class="sec" onclick="manualPay()">💸 Перевод</button>
+        <button class="sec" onclick="manualTrade()">🔄 Сделка</button>
+      </div>
+      <div class="row">
+        <button class="sec" onclick="manualBuy()">🏠 Купить</button>
+        <button class="sec" onclick="manualBuild()">🏗️ Дом</button>
+      </div>
+      <button class="danger" onclick="addCoins()">🪙 Добавить монету</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// --- ПОЛЕ СТРОГО ПО ТВОЕМУ СПИСКУ (40 КЛЕТОК) ---
+const BOARD = [
+  // Правая сторона (сверху вниз)
+  { name: "Старт", type: "start", price: 0, group: "" },
+  { name: "Средиземноморский", type: "prop", price: 60, group: "brown" },
+  { name: "Общественная казна", type: "chance", price: 0, group: "" },
+  { name: "Балтийский", type: "prop", price: 60, group: "brown" },
+  { name: "Подоходный налог", type: "tax", price: 200, group: "" },
+  { name: "Ридинг (ЖД)", type: "rail", price: 200, group: "rail" },
+  { name: "Восточный", type: "prop", price: 100, group: "lightblue" },
+  { name: "Шанс", type: "chance", price: 0, group: "" },
+  { name: "Вермонт", type: "prop", price: 100, group: "lightblue" },
+  { name: "Коннектикут", type: "prop", price: 120, group: "lightblue" },
+  
+  // Нижняя сторона (справа налево)
+  { name: "Тюрьма", type: "jail", price: 0, group: "" },
+  { name: "Дворец св. Чарльза", type: "prop", price: 140, group: "lightpurple" },
+  { name: "Счет за электричество", type: "tax", price: 150, group: "" },
+  { name: "Стейтс Авеню", type: "prop", price: 140, group: "pink" },
+  { name: "Виргиния Авеню", type: "prop", price: 160, group: "pink" },
+  { name: "Пенсильванские (ЖД)", type: "rail", price: 200, group: "rail" },
+  { name: "Дворец св. Джеймса", type: "prop", price: 180, group: "orange" },
+  { name: "Общественная казна", type: "chance", price: 0, group: "" },
+  { name: "Теннесси Авеню", type: "prop", price: 180, group: "orange" },
+  { name: "Нью-Йорк Авеню", type: "prop", price: 200, group: "orange" },
+  
+  // Левая сторона (снизу вверх)
+  { name: "Бесплатная стоянка", type: "free", price: 0, group: "" },
+  { name: "Кентукки Авеню", type: "prop", price: 220, group: "red" },
+  { name: "Шанс", type: "chance", price: 0, group: "" },
+  { name: "Индиана Авеню", type: "prop", price: 220, group: "red" },
+  { name: "Иллинойс Авеню", type: "prop", price: 240, group: "red" },
+  { name: "Б. и О. (ЖД)", type: "rail", price: 200, group: "rail" },
+  { name: "Атлантик Авеню", type: "prop", price: 260, group: "yellow" },
+  { name: "Вентор Авеню", type: "prop", price: 260, group: "yellow" },
+  { name: "Счет за воду", type: "tax", price: 150, group: "" },
+  { name: "Марвин Гарденс", type: "prop", price: 280, group: "yellow" },
+  
+  // Верхняя сторона (слева направо)
+  { name: "Иди в тюрьму", type: "gotojail", price: 0, group: "" },
+  { name: "Тихоокеанский", type: "prop", price: 300, group: "green" },
+  { name: "Северная Каролина", type: "prop", price: 300, group: "green" },
+  { name: "Общественная казна", type: "chance", price: 0, group: "" },
+  { name: "Пенсильвания Авеню", type: "prop", price: 320, group: "green" },
+  { name: "Шорт Лайн (ЖД)", type: "rail", price: 200, group: "rail" },
+  { name: "Шанс", type: "chance", price: 0, group: "" },
+  { name: "Парк Плейс", type: "prop", price: 350, group: "darkblue" },
+  { name: "Налог на роскошь", type: "tax", price: 100, group: "" },
+  { name: "Бордвок", type: "prop", price: 400, group: "darkblue" }
+];
+
+const COLOR_GROUPS = { 
+  brown: "#8B4513", lightblue: "#ADD8E6", lightpurple: "#DDA0DD", pink: "#FF69B4", 
+  orange: "#FFA500", red: "#FF0000", yellow: "#FFFF00", green: "#008000", 
+  darkblue: "#00008B", rail: "#555", util: "#777", "": "transparent"
+};
+
+let game = { players: [], money: {}, owners: {}, houses: {}, turn: 0, log: [] };
+
+// --- СОХРАНЕНИЕ ---
+function save() { localStorage.setItem("monopoly_revansh_final", JSON.stringify(game)); }
+function load() {
+  const s = localStorage.getItem("monopoly_revansh_final");
+  if (s) { try { game = JSON.parse(s); return true; } catch(e){} }
+  return false;
+}
+
+// --- ИГРА ---
+function startGame() {
+  const names = document.getElementById("namesInput").value.split(",").map(n => n.trim()).filter(n => n);
+  if (names.length < 2) return alert("Введи хотя бы 2 игрока");
+  game.players = names;
+  game.money = {};
+  names.forEach(n => game.money[n] = 1500);
+  game.owners = {}; game.houses = {}; game.turn = 0; game.log = [];
+  addLog("Игра началась! Игроки: " + names.join(", "));
+  save();
+  document.getElementById("setup-screen").classList.add("hidden");
+  document.getElementById("game-screen").classList.remove("hidden");
+  renderAll();
+}
+
+function resetGame() {
+  if(confirm("Точно сбросить всю игру?")) {
+    localStorage.removeItem("monopoly_revansh_final");
+    location.reload();
+  }
+}
+
+function renderAll() {
+  renderPlayers();
+  renderBoard();
+  renderActions();
+  renderLog();
+}
+
+function renderPlayers() {
+  const list = document.getElementById("playersList");
+  list.innerHTML = "";
+  game.players.forEach((p, i) => {
+    const div = document.createElement("div");
+    div.className = "player-item" + (i === game.turn ? " active-player" : "");
+    div.innerHTML = `
+      <div>
+        <div class="player-name">${p} ${i===game.turn?'(ходит)':''}</div>
+      </div>
+      <div class="player-money">${game.money[p] || 0}₽</div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function renderBoard() {
+  const tColor = (g) => COLOR_GROUPS[g] || "transparent";
+
+  function createCell(i, isCorner = false, extraClass = "") {
+    const cell = BOARD[i];
+    const owner = game.owners[i];
+    const houses = game.houses[i] || 0;
+    const div = document.createElement("div");
+    div.className = "cell" + (isCorner ? " corner" : "") + (owner ? " owned" : "") + " " + extraClass;
+    
+    let html = "";
+    if (cell.group) html += `<div class="color-bar" style="background:${tColor(cell.group)}"></div>`;
+    html += `<span style="font-size:7px; color:#888; position:absolute; top:2px; left:2px;">${i+1}</span>`;
+    html += `<div style="font-weight:bold; margin-top:4px;">${cell.name}</div>`;
+    if (cell.price) html += `<div style="font-size:9px; color:#4ade80;">${cell.price}₽</div>`;
+    if (owner) html += `<div style="font-size:8px; color:#f0c040; background:#000; padding:1px 2px; border-radius:2px; margin-top:2px;">${owner}</div>`;
+    if (houses > 0) html += `<div class="houses">${houses===5?'🏨':'🏠'.repeat(houses)}</div>`;
+    
+    div.innerHTML = html;
+    div.onclick = () => cellMenu(i);
+    return div;
+  }
+
+  const topRow = document.getElementById("row-top");
+  topRow.innerHTML = "";
+  topRow.appendChild(createCell(30, true)); // Иди в тюрьму
+  for (let i = 31; i <= 39; i++) topRow.appendChild(createCell(i));
+
+  const rightCol = document.getElementById("col-right");
+  rightCol.innerHTML = "";
+  for (let i = 1; i <= 9; i++) rightCol.appendChild(createCell(i, false, "side-cell"));
+  rightCol.appendChild(createCell(0, true)); // Старт
+
+  const bottomRow = document.getElementById("row-bottom");
+  bottomRow.innerHTML = "";
+  bottomRow.appendChild(createCell(20, true)); // Бесплатная стоянка
+  for (let i = 11; i <= 19; i++) bottomRow.appendChild(createCell(i, false, "bottom-row-cell"));
+
+  const leftCol = document.getElementById("col-left");
+  leftCol.innerHTML = "";
+  for (let i = 21; i <= 29; i++) leftCol.appendChild(createCell(i, false, "side-cell"));
+  leftCol.appendChild(createCell(10, true)); // Тюрьма
+}
+
+function renderActions() {
+  const sel = document.getElementById("actionPlayer");
+  sel.innerHTML = game.players.map((p, i) => `<option value="${i}" ${i===game.turn?'selected':''}>${p}</option>`).join("");
+  document.getElementById("rollResult").innerText = "";
+}
+
+function renderLog() {
+  const logEl = document.getElementById("gameLog");
+  logEl.innerHTML = game.log.map(l => `<div>${l}</div>`).join("");
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function addLog(msg) {
+  game.log.push(msg);
+  if (game.log.length > 50) game.log.shift();
+  renderLog();
+  save();
+}
+
+// --- ЛОГИКА ---
+function rollDice() {
+  const pIdx = parseInt(document.getElementById("actionPlayer").value);
+  if (pIdx !== game.turn) return alert("Сейчас ход другого игрока!");
+  const d1 = Math.floor(Math.random() * 6) + 1;
+  const d2 = Math.floor(Math.random() * 6) + 1;
+  const sum = d1 + d2;
+  const p = game.players[pIdx];
+  
+  // Находим текущую позицию (пока просто по индексу, в реальной игре нужно вести учёт pos)
+  // Для простоты сделаем так: каждый бросок просто добавляет сумму к текущей клетке
+  // Но чтобы не усложнять, пока просто покажем результат.
+  
+  let msg = `🎲 ${p} выбросил ${d1}+${d2}=${sum}.`;
+  document.getElementById("rollResult").innerText = msg;
+  addLog(msg);
+  renderAll();
+}
+
+function nextTurn() {
+  game.turn = (game.turn + 1) % game.players.length;
+  addLog(`--- Ход переходит к ${game.players[game.turn]} ---`);
+  renderAll();
+}
+
+function manualPay() {
+  const from = prompt("Кто платит? (Имя)");
+  const to = prompt("Кому? (Имя или 'Банк')");
+  const amount = parseInt(prompt("Сколько?"));
+  if (!from || !amount || !game.money[from]) return;
+  game.money[from] -= amount;
+  if (to && to !== "Банк" && game.money[to] !== undefined) game.money[to] += amount;
+  addLog(`💸 ${from} перевёл ${amount}₽ ${to}.`);
+  renderAll();
+}
+
+function manualTrade() {
+  const p1 = prompt("Кто отдаёт? (Имя)");
+  const p2 = prompt("Кто получает? (Имя)");
+  const cells1 = prompt("Какие клетки отдаёт первый? (номера)").split(",").map(Number).map(n => n - 1);
+  const cells2 = prompt("Какие клетки отдаёт второй? (номера)").split(",").map(Number).map(n => n - 1);
+  const money1 = parseInt(prompt("Сколько денег доплачивает первый?")) || 0;
+  
+  cells1.forEach(c => { if (game.owners[c] === p1) delete game.owners[c]; });
+  cells2.forEach(c => { if (game.owners[c] === p2) delete game.owners[c]; });
+  cells1.forEach(c => { if (p2) game.owners[c] = p2; });
+  cells2.forEach(c => { if (p1) game.owners[c] = p1; });
+  if (p1 && p2 && money1) {
+    if (game.money[p1] !== undefined) game.money[p1] -= money1;
+    if (game.money[p2] !== undefined) game.money[p2] += money1;
+  }
+  addLog(`🔄 Сделка между ${p1} и ${p2}.`);
+  renderAll();
+}
+
+function manualBuy() {
+  const pName = prompt("Кто покупает? (Имя)");
+  const cellIdx = parseInt(prompt("Номер клетки?")) - 1;
+  if (!pName || isNaN(cellIdx) || !BOARD[cellIdx] || game.money[pName] === undefined) return;
+  const cell = BOARD[cellIdx];
+  if (game.owners[cellIdx]) return alert("Уже занята!");
+  if (game.money[pName] < cell.price) return alert("Не хватает денег!");
+  game.money[pName] -= cell.price;
+  game.owners[cellIdx] = pName;
+  addLog(`🏠 ${pName} купил ${cell.name} за ${cell.price}₽.`);
+  renderAll();
+}
+
+function manualBuild() {
+  const pName = prompt("Кто строит? (Имя)");
+  const cellIdx = parseInt(prompt("Номер клетки?")) - 1;
+  if (!pName || isNaN(cellIdx) || !BOARD[cellIdx]) return;
+  const cell = BOARD[cellIdx];
+  if (game.owners[cellIdx] !== pName) return alert("Ты не владеешь этой клеткой!");
+  const houseCost = Math.round(cell.price * 0.5);
+  if (game.money[pName] < houseCost) return alert(`Дом стоит ${houseCost}₽, не хватает денег!`);
+  game.money[pName] -= houseCost;
+  game.houses[cellIdx] = (game.houses[cellIdx] || 0) + 1;
+  addLog(`🏗️ ${pName} построил дом на ${cell.name}.`);
+  renderAll();
+}
+
+function addCoins() {
+  const pName = prompt("Кому добавить монету? (Имя)");
+  if (game.money[pName] !== undefined) {
+    addLog(`🪙 ${pName} получил монету.`);
+    renderAll();
+  }
+}
+
+function cellMenu(i) {
+  const cell = BOARD[i];
+  const owner = game.owners[i] || "Никто";
+  const houses = game.houses[i] || 0;
+  alert(`${i + 1}. ${cell.name}\nВладелец: ${owner}\nДомов: ${houses}\nЦена: ${cell.price}₽`);
+}
+
+function showTab(name) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.add("hidden"));
+  document.querySelectorAll(".tab-bar button").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-"+name).classList.remove("hidden");
+  document.getElementById("tab-btn-"+name).classList.add("active");
+}
+
+// --- ЗАПУСК ---
+if (load() && game.players.length) {
+  document.getElementById("setup-screen").classList.add("hidden");
+  document.getElementById("game-screen").classList.remove("hidden");
+  renderAll();
+}
+</script>
+</body>
+</html>
